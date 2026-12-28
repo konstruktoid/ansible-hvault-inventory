@@ -1,2 +1,9 @@
+[environment]
+python-version = "3.15"
+
+[analysis]
+# The type stub in pycurl only declares a catch-all, which ty does not follow through its star import.
+replace-imports-with-any = ["pycurl"]
+
 [rules]
-unresolved-import = "warn"
+import-not-found = "warn"

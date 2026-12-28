@@ -1,3 +1,2 @@
 hvac==2.4.0
-pycurl==7.45.7
-simplejson==3.20.2
+pycurl==7.49.1
