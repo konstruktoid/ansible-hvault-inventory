@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright 2021 Thomas Sjögren
 # ruff: noqa: T201
 
 """HashiCorp Vault dynamic inventory for Ansible.
@@ -30,26 +31,18 @@ Version: 0.1.0
 
 import argparse
 import base64
+import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlencode
 
 import hvac
 import hvac.exceptions
 import pycurl
-
-try:
-    import json
-except ImportError:
-    import simplejson as json
-
-try:
-    from urllib.parse import urlencode
-except ImportError:
-    from urllib import urlencode
 
 __version__ = "0.1.0"
 
@@ -142,9 +135,9 @@ def get_ssh_certificate_validity_dates(cert_path: str) -> bool:
             valid_to = line.split(" ")[-1]
 
             date_format = "%Y-%m-%dT%H:%M:%S"
-            date = datetime.strptime(valid_to, date_format).replace(tzinfo=timezone.utc)
+            date = datetime.strptime(valid_to, date_format).replace(tzinfo=UTC)
             decreased_date = date - timedelta(minutes=5)
-            now = datetime.now(tz=timezone.utc)
+            now = datetime.now(tz=UTC)
             is_valid = now < decreased_date
     return is_valid
 
@@ -214,9 +207,7 @@ for host in hosts_read_response["data"]["data"]:
 
         for username in user_password_read_response["data"]["data"]:
             if username == ANSIBLE_USER:
-                ANSIBLE_BECOME_PASSWORD = user_password_read_response["data"]["data"][
-                    username
-                ]
+                ANSIBLE_BECOME_PASSWORD = user_password_read_response["data"]["data"][username]
     except hvac.exceptions.InvalidPath:
         pass
     except TypeError:
@@ -224,9 +215,7 @@ for host in hosts_read_response["data"]["data"]:
     except hvac.exceptions.Forbidden:
         pass
 
-    ssh_cert_path = (
-        args.cert_path or Path.home() / ".ssh" / f"ansible_{ANSIBLE_USER}_cert.pub"
-    )
+    ssh_cert_path = args.cert_path or Path.home() / ".ssh" / f"ansible_{ANSIBLE_USER}_cert.pub"
     vault_cert_path = True
     valid_ssh_cert = (
         get_ssh_certificate_validity_dates(ssh_cert_path)  # ty: ignore
@@ -264,8 +253,7 @@ for host in hosts_read_response["data"]["data"]:
                     ssh_signer = pycurl.Curl()
                     ssh_signer.setopt(
                         ssh_signer.URL,
-                        os.environ["VAULT_ADDR"]
-                        + "/v1/ssh-client-signer/sign/ssh-certs",
+                        os.environ["VAULT_ADDR"] + "/v1/ssh-client-signer/sign/ssh-certs",
                     )
                     ssh_signer.setopt(ssh_signer.WRITEFUNCTION, buffer.write)
                     ssh_signer.setopt(
@@ -297,9 +285,7 @@ for host in hosts_read_response["data"]["data"]:
     if ANSIBLE_PORT:
         inventory["_meta"]["hostvars"][name]["ansible_port"] = ANSIBLE_PORT
     if ANSIBLE_BECOME_PASSWORD:
-        inventory["_meta"]["hostvars"][name][
-            "ansible_become_password"
-        ] = ANSIBLE_BECOME_PASSWORD
+        inventory["_meta"]["hostvars"][name]["ansible_become_password"] = ANSIBLE_BECOME_PASSWORD
     if vault_cert_path and ssh_cert_path.exists() and valid_ssh_cert:
         inventory["_meta"]["hostvars"][name]["ansible_ssh_private_key_file"] = str(
             ssh_cert_path,

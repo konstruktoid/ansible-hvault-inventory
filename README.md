@@ -15,6 +15,11 @@ available in [part two](./random_password.md).
 
 In [part three](./ssh_certificates.md) signed SSH Certificates are added to the inventory.
 
+## Requirements
+
+The script targets Python 3.15 and also runs on Python 3.11 or later. Install its dependencies with
+`python3 -m pip install -r requirements.txt`.
+
 ## Usage
 
 ```console
