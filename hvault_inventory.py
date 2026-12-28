@@ -214,9 +214,7 @@ for host in hosts_read_response["data"]["data"]:
 
         for username in user_password_read_response["data"]["data"]:
             if username == ANSIBLE_USER:
-                ANSIBLE_BECOME_PASSWORD = user_password_read_response["data"]["data"][
-                    username
-                ]
+                ANSIBLE_BECOME_PASSWORD = user_password_read_response["data"]["data"][username]
     except hvac.exceptions.InvalidPath:
         pass
     except TypeError:
@@ -224,9 +222,7 @@ for host in hosts_read_response["data"]["data"]:
     except hvac.exceptions.Forbidden:
         pass
 
-    ssh_cert_path = (
-        args.cert_path or Path.home() / ".ssh" / f"ansible_{ANSIBLE_USER}_cert.pub"
-    )
+    ssh_cert_path = args.cert_path or Path.home() / ".ssh" / f"ansible_{ANSIBLE_USER}_cert.pub"
     vault_cert_path = True
     valid_ssh_cert = (
         get_ssh_certificate_validity_dates(ssh_cert_path)  # ty: ignore
@@ -262,8 +258,7 @@ for host in hosts_read_response["data"]["data"]:
                     ssh_signer = pycurl.Curl()
                     ssh_signer.setopt(
                         ssh_signer.URL,
-                        os.environ["VAULT_ADDR"]
-                        + "/v1/ssh-client-signer/sign/ssh-certs",
+                        os.environ["VAULT_ADDR"] + "/v1/ssh-client-signer/sign/ssh-certs",
                     )
                     ssh_signer.setopt(ssh_signer.WRITEFUNCTION, buffer.write)
                     ssh_signer.setopt(
@@ -295,9 +290,7 @@ for host in hosts_read_response["data"]["data"]:
     if ANSIBLE_PORT:
         inventory["_meta"]["hostvars"][name]["ansible_port"] = ANSIBLE_PORT
     if ANSIBLE_BECOME_PASSWORD:
-        inventory["_meta"]["hostvars"][name][
-            "ansible_become_password"
-        ] = ANSIBLE_BECOME_PASSWORD
+        inventory["_meta"]["hostvars"][name]["ansible_become_password"] = ANSIBLE_BECOME_PASSWORD
     if vault_cert_path and ssh_cert_path.exists() and valid_ssh_cert:
         inventory["_meta"]["hostvars"][name]["ansible_ssh_private_key_file"] = str(
             ssh_cert_path,
