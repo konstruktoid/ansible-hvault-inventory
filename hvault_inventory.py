@@ -233,9 +233,11 @@ for host in hosts_read_response["data"]["data"]:
         except hvac.exceptions.InvalidPath:
             vault_cert_path = False
         except TypeError as e:
-            print(f"TypeError: {e}")
+            print(f"TypeError: {e}", file=sys.stderr)
+            vault_cert_path = False
         except hvac.exceptions.Forbidden as e:
-            print(f"Forbidden: {e}")
+            print(f"Forbidden: {e}", file=sys.stderr)
+            vault_cert_path = False
 
         if vault_cert_path:
             for user in user_keys_read_response["data"]["data"]:
