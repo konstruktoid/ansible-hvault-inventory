@@ -1,2 +1,3 @@
 line-length = 119
+target-version = "py315"
 lint.ignore = ["T201"]

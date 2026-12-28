@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright 2021 Thomas Sjögren
 # ruff: noqa: T201
 
 """HashiCorp Vault dynamic inventory for Ansible.
@@ -30,26 +31,18 @@ Version: 0.1.0
 
 import argparse
 import base64
+import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urlencode
 
 import hvac
 import hvac.exceptions
 import pycurl
-
-try:
-    import json
-except ImportError:
-    import simplejson as json
-
-try:
-    from urllib.parse import urlencode
-except ImportError:
-    from urllib import urlencode
 
 __version__ = "0.1.0"
 
@@ -142,9 +135,9 @@ def get_ssh_certificate_validity_dates(cert_path: str) -> bool:
             valid_to = line.split(" ")[-1]
 
             date_format = "%Y-%m-%dT%H:%M:%S"
-            date = datetime.strptime(valid_to, date_format).replace(tzinfo=timezone.utc)
+            date = datetime.strptime(valid_to, date_format).replace(tzinfo=UTC)
             decreased_date = date - timedelta(minutes=5)
-            now = datetime.now(tz=timezone.utc)
+            now = datetime.now(tz=UTC)
             is_valid = now < decreased_date
     return is_valid
 
