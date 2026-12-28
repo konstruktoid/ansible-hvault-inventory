@@ -238,7 +238,6 @@ for host in hosts_read_response["data"]["data"]:
             print(f"Forbidden: {e}")
 
         if vault_cert_path:
-            print(vault_cert_path)
             for user in user_keys_read_response["data"]["data"]:
                 if user == ANSIBLE_USER:
                     public_key_base64 = user_keys_read_response["data"]["data"][user]
